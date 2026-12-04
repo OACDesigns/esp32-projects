@@ -1,0 +1,34 @@
+substitutions:
+  name: coffee-machine-plug
+  friendly_name: Coffee Machine Plug
+  room: "kitchen"
+  dns_domain: ".local"
+  relay_restore_mode: RESTORE_DEFAULT_ON
+  # Specifies whether pins should be initialised as early as possible to known values. Recommended value is false where switches are involved, as these will toggle when updating the firmware or when restarting the device. Defaults to true.
+  early_pin_init: false
+packages:
+  Athom_Technology.Smart_Plug_V2: github://athom-tech/athom-configs/athom-smart-plug-v2.yaml
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: qSa42CuascB2rVORfeqzfqtBPxJtXGo3EVw9p3Y+6xQ=
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # use_address: athom-smart-plug-v2-9d94ea.local
+
+  # add a button to reset the total energy counter
+button:
+  - platform: template
+    name: "Reset Total Energy"
+    icon: mdi:restart-alert
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(total_energy) = 0.0;
+          id(total_energy_sensor).update();
